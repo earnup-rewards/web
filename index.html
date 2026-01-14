@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earnup - Digital Loyalty Rewards</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>
+        :root {
+            --bg-dark: #0f0f0f;
+            --accent: #00ced1; /* Teal */
+            --accent-secondary: #ff8c00; /* Orange */
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-main: #ffffff;
+            --text-dim: #b0b0b0;
+            --transition: 0.5s ease;
+        }
+
+        .theme-customer {
+            --accent: #ff8c00; 
+            --accent-secondary: #9d50bb;
+            --bg-dark: #120d1a;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
+            margin: 0;
+            transition: background-color var(--transition);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        nav { 
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; background: rgba(0,0,0,0.9); 
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .logo { font-size: 1.3rem; font-weight: bold; color: var(--accent-secondary); text-decoration: none; }
+
+        .toggle-container { text-align: center; padding: 20px 10px; background: rgba(255,255,255,0.02); }
+        .toggle-btn {
+            border: 2px solid var(--accent); color: var(--text-main); background: transparent;
+            padding: 10px 20px; margin: 5px; border-radius: 50px; cursor: pointer;
+            font-weight: bold; transition: all 0.3s; font-size: 0.9rem;
+        }
+        .toggle-btn.active { background: var(--accent); color: #000; box-shadow: 0 0 15px var(--accent); }
+
+        .hero { display: flex; flex-wrap: wrap; align-items: center; padding: 40px 5%; gap: 30px; min-height: 50vh; }
+        .hero-text { flex: 1; min-width: 300px; text-align: center; }
+        .hero-text h1 { font-size: 2.2rem; line-height: 1.2; margin-bottom: 15px; }
+        .hero-img { flex: 1; min-width: 300px; text-align: center; }
+        .hero-img img { width: 100%; max-width: 400px; border-radius: 15px; border: 2px solid var(--accent); }
+
+        .industry-section { padding: 40px 5%; background: rgba(255,255,255,0.01); text-align: center; }
+        .industry-card { 
+            background: var(--card-bg); padding: 20px; border-radius: 20px; border: 1px solid #333; 
+            max-width: 800px; margin: 0 auto; text-align: left; display: flex; 
+            flex-direction: column; gap: 20px;
+        }
+
+        .contact-section { padding: 60px 5%; background: rgba(0,0,0,0.2); }
+        form { max-width: 500px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
+        input, textarea { padding: 12px; background: var(--card-bg); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white; font-size: 1rem; width: 100%; box-sizing: border-box; }
+        
+        .btn-submit { background: var(--accent-secondary); color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        #spinner { display: none; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #toast { visibility: hidden; min-width: 200px; background-color: var(--accent); color: #000; text-align: center; border-radius: 8px; padding: 12px; position: fixed; z-index: 1000; left: 50%; bottom: 20px; transform: translateX(-50%); font-weight: bold; font-size: 0.9rem; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+
+footer { 
+    padding: 60px 5%; 
+    text-align: center; 
+    color: var(--text-dim); 
+    border-top: 1px solid rgba(255,255,255,0.1); 
+    background: rgba(0,0,0,0.3);
+    margin-top: 40px;
+}
+
+footer p {
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+}
+
+footer a { 
+    color: var(--accent); /* This will be Teal or Orange based on theme */
+    text-decoration: none; 
+    margin: 0 15px; 
+    font-weight: bold;
+    transition: color 0.3s ease, border-bottom 0.3s ease;
+    border-bottom: 1px solid transparent;
+}
+
+footer a:hover { 
+    color: var(--text-main); 
+    border-bottom: 1px solid var(--accent);
+}        
+        /* Desktop Adjustments */
+        @media (min-width: 768px) {
+            nav { padding: 20px 10%; }
+            .hero { padding: 80px 10%; text-align: left; }
+            .hero-text { text-align: left; }
+            .hero-text h1 { font-size: 3.5rem; }
+            .industry-card { flex-direction: row; padding: 40px; }
+            .industry-card div:last-child { border-left: 1px solid #333; padding-left: 30px; }
+        }
+
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 20px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 20px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+    <nav><a href="#" class="logo">Earnup</a></nav>
+
+    <div class="toggle-container">
+        <button id="btn-biz" class="toggle-btn active" onclick="showAudience('biz')">Business Owners</button>
+        <button id="btn-cust" class="toggle-btn" onclick="showAudience('cust')">Customers</button>
+    </div>
+
+    <main>
+        <div id="hero-biz" class="hero">
+            <div class="hero-text">
+                <h1>Scale Revenue with Data-Driven Loyalty</h1>
+                <p>Retention is 5x cheaper than acquisition. Automate your growth.</p>
+                <button onclick="document.getElementById('contact').scrollIntoView({behavior: 'smooth'})" class="toggle-btn active">Get Started</button>
+            </div>
+            <div class="hero-img"><img src="dashboard.png" alt="Business Dashboard"></div>
+        </div>
+
+        <div id="hero-cust" class="hero" style="display: none;">
+            <div class="hero-text">
+                <h1>Get Rewarded for Being You</h1>
+                <p>No cards, no clutter. Just rewards at your favorite local spots.</p>
+                <button onclick="document.getElementById('contact').scrollIntoView({behavior: 'smooth'})" class="toggle-btn active">Join Now</button>
+            </div>
+            <div class="hero-img"><img src="hero-phone.png" alt="Customer App"></div>
+        </div>
+    </main>
+
+    <section id="industry-section" class="industry-section">
+        <h2 style="color: var(--accent); font-size: 1.5rem;">Your Industry Solution</h2>
+        <div style="display: flex; justify-content: center; gap: 5px; margin-bottom: 25px; flex-wrap: wrap;">
+            <button class="toggle-btn active" style="padding: 8px 15px; font-size: 0.8rem;" onclick="updateIndustry('coffee', this)">☕ Coffee</button>
+            <button class="toggle-btn" style="padding: 8px 15px; font-size: 0.8rem;" onclick="updateIndustry('gym', this)">💪 Gyms</button>
+            <button class="toggle-btn" style="padding: 8px 15px; font-size: 0.8rem;" onclick="updateIndustry('retail', this)">🛍️ Retail</button>
+        </div>
+        <div class="industry-card">
+            <div style="flex: 1;">
+                <h3 id="ind-title" style="margin-top: 0;">The "Morning Habit" Model</h3>
+                <p id="ind-desc" style="font-size: 0.9rem;">Drive daily revenue with digital punch cards.</p>
+                <ul id="ind-points" style="color: var(--text-dim); font-size: 0.9rem; padding-left: 20px;">
+                    <li>Buy 9, Get 1 Free</li>
+                    <li>Automated Morning Alerts</li>
+                </ul>
+            </div>
+            <div style="text-align: center;">
+                <p style="font-size: 0.7rem; color: var(--accent); margin: 0;">PROJECTION</p>
+                <p id="ind-stat" style="font-size: 2.2rem; font-weight: bold; margin: 5px 0;">+22%</p>
+                <p style="color: var(--text-dim); font-size: 0.8rem; margin: 0;">Retention Increase</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+        <h2 style="text-align:center; font-size: 1.5rem;">Ready to Grow?</h2>
+        <form id="lead-form" action="https://formspree.io/f/xpqqzyye" method="POST">
+            <input type="hidden" id="lead_type" name="lead_type" value="Business Owner">
+            <input type="text" name="name" placeholder="Full Name" required>
+            <input type="email" name="email" placeholder="Email Address" required>
+            <textarea name="message" placeholder="How can we help?" rows="4" required></textarea>
+            <button type="submit" class="btn-submit" id="submit-btn">
+                <span id="btn-text">Send Message</span>
+                <div id="spinner"></div>
+            </button>
+        </form>
+    </section>
+
+    <div id="toast">Success! Message Sent.</div>
+
+ <footer style="position: relative; z-index: 10;">
+    <p>&copy; 2026 Earnup. All rights reserved.</p>
+    <div>
+        <a href="terms.html">Terms of Service</a>
+        <a href="privacy.html">Privacy Policy</a>
+    </div>
+</footer>
+
+    <script>
+        function showAudience(type) {
+            const isBiz = type === 'biz';
+            document.body.classList.toggle('theme-customer', !isBiz);
+            document.getElementById('hero-biz').style.display = isBiz ? 'flex' : 'none';
+            document.getElementById('hero-cust').style.display = isBiz ? 'none' : 'flex';
+            document.getElementById('industry-section').style.display = isBiz ? 'block' : 'none';
+            document.getElementById('btn-biz').classList.toggle('active', isBiz);
+            document.getElementById('btn-cust').classList.toggle('active', !isBiz);
+            document.getElementById('lead_type').value = isBiz ? "Business Owner" : "Customer";
+        }
+
+        const indData = {
+            coffee: { t: 'The "Morning Habit" Model', d: 'Drive daily revenue with digital punch cards.', p: '<li>Buy 9, Get 1 Free</li><li>Morning Push Alerts</li>', s: '+22%' },
+            gym: { t: 'The "Retention" Model', d: 'Reward members for consistent attendance.', p: '<li>Check-in Points</li><li>Re-engagement Alerts</li>', s: '-15% Churn' },
+            retail: { t: 'The "Basket Size" Model', d: 'Incentivize higher spending per visit.', p: '<li>Tiered VIP Levels</li><li>Early Access to Sales</li>', s: '+35% ROI' }
+        };
+        
+        function updateIndustry(type, btn) {
+            const data = indData[type];
+            document.getElementById('ind-title').innerText = data.t;
+            document.getElementById('ind-desc').innerText = data.d;
+            document.getElementById('ind-points').innerHTML = data.p;
+            document.getElementById('ind-stat').innerText = data.s;
+            const btns = btn.parentElement.querySelectorAll('button');
+            btns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        const form = document.getElementById('lead-form');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+            const txt = document.getElementById('btn-text');
+            const spin = document.getElementById('spinner');
+            const toast = document.getElementById('toast');
+
+            btn.disabled = true; txt.innerText = "Sending..."; spin.style.display = "block";
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (response.ok) {
+                    toast.className = "show";
+                    setTimeout(() => { toast.className = ""; }, 3000);
+                    form.reset();
+                } else { throw new Error(); }
+            } catch { alert("Submission failed."); } finally {
+                btn.disabled = false; txt.innerText = "Send Message"; spin.style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>
