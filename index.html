@@ -181,8 +181,8 @@ footer a:hover {
         </form>
     </section>
 
-    <div id="toast">Success! Message Sent.</div>
-
+<div id="toast">Thanks! You'll hear from an Earnup specialist shortly.</div>
+    
  <footer style="position: relative; z-index: 10;">
     <p>&copy; 2026 Earnup. All rights reserved.</p>
     <div>
@@ -237,13 +237,16 @@ footer a:hover {
                     headers: { 'Accept': 'application/json' }
                 });
                 if (response.ok) {
-                    toast.className = "show";
-                    setTimeout(() => { toast.className = ""; }, 3000);
-                    form.reset();
-                } else { throw new Error(); }
+    // Show the new time-bound toast
+    toast.className = "show";
+    setTimeout(() => { toast.className = ""; }, 4000); // Kept on screen slightly longer to read
+    form.reset();
+}else { throw new Error(); }
             } catch { alert("Submission failed."); } finally {
-                btn.disabled = false; txt.innerText = "Send Message"; spin.style.display = "none";
-            }
+    btn.disabled = false;
+    txt.innerText = "Send Message"; // Returns to original state
+    spin.style.display = "none";
+}
         });
     </script>
 </body>
